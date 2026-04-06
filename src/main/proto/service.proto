@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package com.picktrick;
+
+option java_multiple_files = true;
+option java_package = "com.picktrick.proto";
+option java_outer_classname = "KvProto";
+
+import "google/protobuf/empty.proto";
+
+service KvGRPCService {
+  rpc Put(PutRequest) returns (PutResponse);
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+  rpc Range(RangeRequest) returns (stream Value);
+  rpc Count(google.protobuf.Empty) returns (CountResponse);
+}
+
+message NullableValue {
+  oneof val {
+    bytes data = 1;
+    google.protobuf.Empty null = 2;
+  }
+}
+
+message Value {
+  string key = 1;
+  NullableValue data = 2;
+}
+
+message PutRequest {
+  Value data = 1;
+}
+
+message PutResponse {
+}
+
+message GetRequest {
+  string key = 1;
+}
+
+message GetResponse {
+  bool found = 1;
+  NullableValue data = 2;
+}
+
+message DeleteRequest {
+  string key = 1;
+}
+
+message DeleteResponse {
+  bool deleted = 1;
+  Value data = 2;
+}
+
+message RangeRequest {
+  string keyStart = 1;
+  string keyEnd = 2;
+}
+
+message CountResponse {
+  int64 count = 1;
+}
